@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finglish Dictionary - Persian to English</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f0f2f5;--card:#fff;--primary:#6c5ce7;--primary-light:#a29bfe;
+  --accent:#00b894;--text:#2d3436;--text-light:#636e72;--border:#dfe6e9;
+  --danger:#e17055;--warning:#fdcb6e;--shadow:0 2px 12px rgba(0,0,0,.08);
+  --radius:12px;
+}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.container{max-width:1100px;margin:0 auto;padding:0 16px}
+
+header{background:linear-gradient(135deg,#6c5ce7,#a29bfe);color:#fff;padding:24px 0;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(108,92,231,.3)}
+header .container{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.logo{font-size:1.5rem;font-weight:700;letter-spacing:-.5px}
+.logo span{opacity:.7;font-weight:400;font-size:.9rem;margin-left:6px}
+.header-actions{display:flex;gap:8px}
+.header-actions button{background:rgba(255,255,255,.2);border:none;color:#fff;padding:8px 16px;border-radius:8px;cursor:pointer;font:inherit;font-size:.85rem;font-weight:500;transition:.2s}
+.header-actions button:hover,.header-actions button.active{background:rgba(255,255,255,.35)}
+
+.wotd{background:linear-gradient(135deg,#00b894,#55efc4);border-radius:var(--radius);padding:20px 24px;margin:20px 0;color:#fff;box-shadow:var(--shadow);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.wotd-label{font-size:.75rem;text-transform:uppercase;letter-spacing:1px;opacity:.8;font-weight:600}
+.wotd-word{font-size:1.6rem;font-weight:700}
+.wotd-meaning{font-size:1.1rem;opacity:.9}
+.wotd-cat{background:rgba(255,255,255,.3);padding:2px 10px;border-radius:20px;font-size:.75rem;font-weight:500}
+
+.search-section{margin:20px 0}
+.search-bar{position:relative}
+.search-bar input{width:100%;padding:14px 20px 14px 48px;border:2px solid var(--border);border-radius:var(--radius);font:inherit;font-size:1rem;background:var(--card);transition:.2s;box-shadow:var(--shadow)}
+.search-bar input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px rgba(108,92,231,.15)}
+.search-bar svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--text-light)}
+
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.filters button{padding:6px 14px;border:2px solid var(--border);background:var(--card);border-radius:20px;cursor:pointer;font:inherit;font-size:.8rem;font-weight:500;color:var(--text-light);transition:.2s}
+.filters button:hover{border-color:var(--primary-light);color:var(--primary)}
+.filters button.active{background:var(--primary);border-color:var(--primary);color:#fff}
+
+.result-count{font-size:.85rem;color:var(--text-light);margin:12px 0;font-weight:500}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;padding-bottom:40px}
+.card{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);border:2px solid transparent;transition:.2s;position:relative;display:flex;flex-direction:column;gap:6px}
+.card:hover{border-color:var(--primary-light);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.1)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start}
+.card-finglish{font-size:1.2rem;font-weight:700;color:var(--primary)}
+.card-english{font-size:1rem;color:var(--text);font-weight:500}
+.card-pron{font-size:.8rem;color:var(--text-light);font-style:italic}
+.card-cat{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:4px;width:fit-content}
+.cat-greetings{background:#dfe6fd;color:#6c5ce7}
+.cat-numbers{background:#ffeaa7;color:#d68910}
+.cat-days{background:#dcedc8;color:#27ae60}
+.cat-family{background:#f8d7da;color:#c0392b}
+.cat-verbs{background:#d6eaf8;color:#2980b9}
+.cat-food{background:#fce4ec;color:#e91e63}
+.cat-emotions{background:#e8daef;color:#8e44ad}
+.cat-phrases{background:#d5f5e3;color:#1e8449}
+.cat-questions{background:#fadbd8;color:#e74c3c}
+.cat-colors{background:#fff3cd;color:#856404}
+.cat-body{background:#cce5ff;color:#004085}
+.cat-adjectives{background:#f5c6cb;color:#721c24}
+.cat-places{background:#d4edda;color:#155724}
+.cat-time{background:#e2d5f1;color:#5b2c8e}
+
+.fav-btn{background:none;border:none;cursor:pointer;font-size:1.3rem;padding:4px;transition:.2s;flex-shrink:0}
+.fav-btn:hover{transform:scale(1.2)}
+.fav-btn.saved{animation:pop .3s ease}
+@keyframes pop{50%{transform:scale(1.4)}}
+
+/* Conjugation table */
+.conj-toggle{background:none;border:1px solid var(--primary-light);color:var(--primary);padding:3px 10px;border-radius:6px;cursor:pointer;font:inherit;font-size:.72rem;font-weight:600;margin-top:4px;transition:.2s;width:fit-content}
+.conj-toggle:hover{background:var(--primary);color:#fff}
+.conj-table{display:none;margin-top:8px;border-top:1px solid var(--border);padding-top:8px}
+.conj-table.open{display:block}
+.conj-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px}
+.conj-row{display:flex;gap:6px;align-items:baseline;font-size:.78rem;padding:2px 0}
+.conj-pronoun{color:var(--text-light);font-weight:500;min-width:48px}
+.conj-form{color:var(--primary);font-weight:600}
+.conj-label{font-size:.7rem;color:var(--text-light);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;margin-top:6px}
+.conj-label:first-child{margin-top:0}
+
+/* Quiz */
+.quiz-section{display:none;margin:20px 0;padding-bottom:40px}
+.quiz-card{background:var(--card);border-radius:var(--radius);padding:32px;box-shadow:var(--shadow);max-width:550px;margin:0 auto;text-align:center}
+.quiz-card h3{margin-bottom:4px;color:var(--text-light);font-size:.85rem;text-transform:uppercase;letter-spacing:1px}
+.quiz-word{font-size:2rem;font-weight:700;color:var(--primary);margin:12px 0}
+.quiz-cat-tag{display:inline-block;padding:2px 12px;border-radius:20px;font-size:.75rem;margin-bottom:20px;background:var(--bg);color:var(--text-light)}
+.quiz-input{width:100%;max-width:320px;padding:12px 18px;border:2px solid var(--border);border-radius:var(--radius);font:inherit;font-size:1.1rem;text-align:center;transition:.2s}
+.quiz-input:focus{outline:none;border-color:var(--primary)}
+.quiz-input.correct{border-color:var(--accent);background:#d5f5e3}
+.quiz-input.wrong{border-color:var(--danger);background:#ffeaea}
+.quiz-feedback{margin-top:14px;font-weight:600;font-size:1rem;min-height:28px}
+.quiz-feedback.correct{color:var(--accent)}
+.quiz-feedback.wrong{color:var(--danger)}
+.quiz-actions{display:flex;justify-content:center;gap:10px;margin-top:20px}
+.quiz-actions button{padding:10px 24px;border:none;border-radius:8px;cursor:pointer;font:inherit;font-weight:600;transition:.2s}
+.btn-check{background:var(--primary);color:#fff}
+.btn-check:hover{background:#5a4bd1}
+.btn-skip{background:var(--bg);color:var(--text-light)}
+.btn-skip:hover{background:var(--border)}
+.quiz-score{display:flex;justify-content:center;gap:24px;margin-top:20px;font-size:.9rem;color:var(--text-light)}
+.quiz-score b{color:var(--text)}
+
+.empty{text-align:center;padding:60px 20px;color:var(--text-light)}
+.empty svg{margin-bottom:12px;opacity:.4}
+.empty p{font-size:1rem}
+
+@media(max-width:600px){
+  header .container{flex-direction:column;text-align:center}
+  .cards{grid-template-columns:1fr}
+  .wotd{flex-direction:column;text-align:center}
+  .quiz-card{padding:24px 16px}
+  .conj-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="logo">Finglish Dict<span>Persian-English</span></div>
+    <div class="header-actions">
+      <button id="btnBrowse" class="active" onclick="switchTab('browse')">Browse</button>
+      <button id="btnFavs" onclick="switchTab('favs')">Favourites</button>
+      <button id="btnQuiz" onclick="switchTab('quiz')">Quiz</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="wotd" id="wotd"></div>
+
+  <div id="tabBrowse">
+    <div class="search-section">
+      <div class="search-bar">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="searchInput" placeholder="Search in Finglish or English..." autocomplete="off">
+      </div>
+      <div class="filters" id="filters"></div>
+      <div class="result-count" id="resultCount"></div>
+    </div>
+    <div class="cards" id="cardsContainer"></div>
+    <div class="empty" id="emptyState" style="display:none">
+      <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <p>No words found. Try a different search.</p>
+    </div>
+  </div>
+
+  <div id="tabFavs" style="display:none">
+    <h2 style="margin:20px 0 12px;font-size:1.2rem">Your Bookmarked Words</h2>
+    <div class="cards" id="favsContainer"></div>
+    <div class="empty" id="favsEmpty" style="display:none">
+      <p>No favourites yet. Tap the heart on any word to save it.</p>
+    </div>
+  </div>
+
+  <div class="quiz-section" id="tabQuiz">
+    <div class="quiz-card">
+      <h3>Translate to Finglish</h3>
+      <div class="quiz-word" id="quizWord"></div>
+      <div class="quiz-cat-tag" id="quizCat"></div>
+      <div><input type="text" class="quiz-input" id="quizInput" placeholder="Type the Finglish..." autocomplete="off"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <div class="quiz-actions">
+        <button class="btn-check" id="btnCheckQuiz" onclick="checkQuiz()">Check</button>
+        <button class="btn-skip" onclick="nextQuiz()">Skip</button>
+      </div>
+      <div class="quiz-score">
+        <span>Correct: <b id="quizCorrect">0</b></span>
+        <span>Tried: <b id="quizTotal">0</b></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== DICTIONARY DATA ====================
+const dictionary = [
+  // ============ GREETINGS & FAREWELLS ============
+  {f:"Salaam",e:"Hello / Peace",c:"Greetings",p:"sa-LAAM"},
+  {f:"Salaam aleykum",e:"Peace be upon you",c:"Greetings",p:"sa-LAAM a-ley-KUM"},
+  {f:"Chetori?",e:"How are you? (informal)",c:"Greetings",p:"che-TOW-ree"},
+  {f:"Hale shoma chetor ast?",e:"How are you? (formal)",c:"Greetings",p:"HAA-le sho-MAA che-TOR ast"},
+  {f:"Khoobam",e:"I'm fine",c:"Greetings",p:"khoo-BAM"},
+  {f:"Mersi",e:"Thanks (casual)",c:"Greetings",p:"mer-SEE"},
+  {f:"Mamnoon",e:"Thank you",c:"Greetings",p:"mam-NOON"},
+  {f:"Moteshakkeram",e:"Thank you (formal)",c:"Greetings",p:"mo-te-SHAK-ke-ram"},
+  {f:"Khahesh mikonam",e:"You're welcome / Please",c:"Greetings",p:"khaa-HESH mee-ko-NAM"},
+  {f:"Bebakhshid",e:"Excuse me / Sorry",c:"Greetings",p:"be-BAKH-sheed"},
+  {f:"Khodahafez",e:"Goodbye",c:"Greetings",p:"kho-daa-HAA-fez"},
+  {f:"Shab bekheyr",e:"Good night",c:"Greetings",p:"shab be-KHEYR"},
+  {f:"Sobh bekheyr",e:"Good morning",c:"Greetings",p:"sobh be-KHEYR"},
+  {f:"Asr bekheyr",e:"Good afternoon",c:"Greetings",p:"asr be-KHEYR"},
+  {f:"Khosh amadid",e:"Welcome",c:"Greetings",p:"khosh aa-ma-DEED"},
+  {f:"Ta baad",e:"See you later",c:"Greetings",p:"taa BAAD"},
+  {f:"Befarmayid",e:"Please (go ahead / help yourself)",c:"Greetings",p:"be-far-maa-YEED"},
+  {f:"Ghorbane shoma",e:"At your service (very polite)",c:"Greetings",p:"ghor-BAA-ne sho-MAA"},
+  {f:"Daste shoma dard nakone",e:"Thank you for your effort",c:"Greetings",p:"das-te sho-MAA dard na-ko-NEH"},
+
+  // ============ NUMBERS ============
+  {f:"Yek",e:"One (1)",c:"Numbers",p:"yek"},
+  {f:"Do",e:"Two (2)",c:"Numbers",p:"do"},
+  {f:"Se",e:"Three (3)",c:"Numbers",p:"se"},
+  {f:"Chahar",e:"Four (4)",c:"Numbers",p:"cha-HAAR"},
+  {f:"Panj",e:"Five (5)",c:"Numbers",p:"panj"},
+  {f:"Shesh",e:"Six (6)",c:"Numbers",p:"shesh"},
+  {f:"Haft",e:"Seven (7)",c:"Numbers",p:"haft"},
+  {f:"Hasht",e:"Eight (8)",c:"Numbers",p:"hasht"},
+  {f:"Noh",e:"Nine (9)",c:"Numbers",p:"noh"},
+  {f:"Dah",e:"Ten (10)",c:"Numbers",p:"dah"},
+  {f:"Yazdah",e:"Eleven (11)",c:"Numbers",p:"YAZ-dah"},
+  {f:"Davazdah",e:"Twelve (12)",c:"Numbers",p:"da-VAZ-dah"},
+  {f:"Sizdah",e:"Thirteen (13)",c:"Numbers",p:"SIZ-dah"},
+  {f:"Chahardah",e:"Fourteen (14)",c:"Numbers",p:"cha-haar-DAH"},
+  {f:"Poonzdah",e:"Fifteen (15)",c:"Numbers",p:"POONZ-dah"},
+  {f:"Shoonzdah",e:"Sixteen (16)",c:"Numbers",p:"SHOONZ-dah"},
+  {f:"Hevdah",e:"Seventeen (17)",c:"Numbers",p:"HEV-dah"},
+  {f:"Hejdah",e:"Eighteen (18)",c:"Numbers",p:"HEJ-dah"},
+  {f:"Noozdah",e:"Nineteen (19)",c:"Numbers",p:"NOOZ-dah"},
+  {f:"Bist",e:"Twenty (20)",c:"Numbers",p:"bist"},
+  {f:"Si",e:"Thirty (30)",c:"Numbers",p:"see"},
+  {f:"Chehel",e:"Forty (40)",c:"Numbers",p:"che-HEL"},
+  {f:"Panjah",e:"Fifty (50)",c:"Numbers",p:"pan-JAH"},
+  {f:"Sad",e:"Hundred (100)",c:"Numbers",p:"sad"},
+  {f:"Hezar",e:"Thousand (1000)",c:"Numbers",p:"he-ZAAR"},
+
+  // ============ DAYS OF THE WEEK ============
+  {f:"Shanbe",e:"Saturday",c:"Days",p:"SHAN-be"},
+  {f:"Yekshanbe",e:"Sunday",c:"Days",p:"yek-SHAN-be"},
+  {f:"Doshanbe",e:"Monday",c:"Days",p:"do-SHAN-be"},
+  {f:"Seshanbe",e:"Tuesday",c:"Days",p:"se-SHAN-be"},
+  {f:"Chaharshanbe",e:"Wednesday",c:"Days",p:"cha-haar-SHAN-be"},
+  {f:"Panjshanbe",e:"Thursday",c:"Days",p:"panj-SHAN-be"},
+  {f:"Jomeh",e:"Friday",c:"Days",p:"JO-meh"},
+
+  // ============ FAMILY ============
+  {f:"Pedar",e:"Father",c:"Family",p:"pe-DAR"},
+  {f:"Madar",e:"Mother",c:"Family",p:"ma-DAR"},
+  {f:"Baradar",e:"Brother",c:"Family",p:"ba-raa-DAR"},
+  {f:"Khahar",e:"Sister",c:"Family",p:"khaa-HAR"},
+  {f:"Pesar",e:"Son / Boy",c:"Family",p:"pe-SAR"},
+  {f:"Dokhtar",e:"Daughter / Girl",c:"Family",p:"dokh-TAR"},
+  {f:"Shohar",e:"Husband",c:"Family",p:"SHOW-har"},
+  {f:"Zan",e:"Wife / Woman",c:"Family",p:"zan"},
+  {f:"Bache",e:"Child",c:"Family",p:"ba-CHE"},
+  {f:"Amoo",e:"Uncle (paternal)",c:"Family",p:"a-MOO"},
+  {f:"Dayi",e:"Uncle (maternal)",c:"Family",p:"DAA-yee"},
+  {f:"Amme",e:"Aunt (paternal)",c:"Family",p:"am-ME"},
+  {f:"Khaleh",e:"Aunt (maternal)",c:"Family",p:"KHAA-leh"},
+  {f:"Pedar bozorg",e:"Grandfather",c:"Family",p:"pe-dar bo-ZORG"},
+  {f:"Madar bozorg",e:"Grandmother",c:"Family",p:"ma-dar bo-ZORG"},
+  {f:"Khanevadeh",e:"Family",c:"Family",p:"khaa-ne-vaa-DEH"},
+  {f:"Naamzad",e:"Fiance",c:"Family",p:"naam-ZAD"},
+  {f:"Aghaa",e:"Mr. / Sir",c:"Family",p:"aa-GHAA"},
+  {f:"Khanoom",e:"Mrs. / Ms. / Lady",c:"Family",p:"khaa-NOOM"},
+  {f:"Nooh",e:"Grandchild",c:"Family",p:"na-va-SEH"},
+
+  // ============ VERBS (with conjugations) ============
+  // conj format: [present-tense] Man, To, Oon, Maa, Shomaa, Oonhaa
+  // past: simple past conjugation
+  {f:"Budan",e:"To be",c:"Verbs",p:"BOO-dan",
+    conj:{
+      present:["Hastam","Hasti","Hast / Ast","Hastim","Hastid","Hastand"],
+      past:["Budam","Budi","Bud","Budim","Budid","Budand"],
+      neg:["Nistam","Nisti","Nist","Nistim","Nistid","Nistand"]
+    }},
+  {f:"Dashtan",e:"To have",c:"Verbs",p:"daash-TAN",
+    conj:{
+      present:["Daram","Dari","Dare","Darim","Darid","Darand"],
+      past:["Dashtam","Dashti","Dasht","Dashtim","Dashtid","Dashtand"],
+      neg:["Nadaram","Nadari","Nadare","Nadarim","Nadarid","Nadarand"]
+    }},
+  {f:"Raftan",e:"To go",c:"Verbs",p:"raf-TAN",
+    conj:{
+      present:["Miram","Miri","Mire","Mirim","Mirid","Mirand"],
+      past:["Raftam","Rafti","Raft","Raftim","Raftid","Raftand"],
+      neg:["Nemiram","Nemiri","Nemire","Nemirim","Nemirid","Nemirand"]
+    }},
+  {f:"Amadan",e:"To come",c:"Verbs",p:"aa-ma-DAN",
+    conj:{
+      present:["Miyam","Miyay","Miyad","Miyaim","Miyaid","Miyand"],
+      past:["Amadam","Amadi","Amad","Amadim","Amadid","Amadand"],
+      neg:["Nemiyam","Nemiyay","Nemiyad","Nemiyaim","Nemiyaid","Nemiyand"]
+    }},
+  {f:"Khordan",e:"To eat",c:"Verbs",p:"khor-DAN",
+    conj:{
+      present:["Mikhoram","Mikhori","Mikhore","Mikhorim","Mikhorid","Mikhorand"],
+      past:["Khordam","Khordi","Khord","Khordim","Khordid","Khordand"],
+      neg:["Nemikhoram","Nemikhori","Nemikhore","Nemikhorim","Nemikhorid","Nemikhorand"]
+    }},
+  {f:"Nushidan",e:"To drink",c:"Verbs",p:"noo-shee-DAN",
+    conj:{
+      present:["Minusham","Minushi","Minushe","Minushim","Minushid","Minushand"],
+      past:["Nushidam","Nushidi","Nushid","Nushidim","Nushidid","Nushidand"],
+      neg:["Neminusham","Neminushi","Neminushe","Neminushim","Neminushid","Neminushand"]
+    }},
+  {f:"Khandan",e:"To read / To sing",c:"Verbs",p:"khan-DAN",
+    conj:{
+      present:["Mikhunam","Mikhuni","Mikhune","Mikhunim","Mikhunid","Mikhunand"],
+      past:["Khandam","Khandi","Khand","Khandim","Khandid","Khandand"],
+      neg:["Nemikhunam","Nemikhuni","Nemikhune","Nemikhunim","Nemikhunid","Nemikhunand"]
+    }},
+  {f:"Neveshtan",e:"To write",c:"Verbs",p:"ne-vesh-TAN",
+    conj:{
+      present:["Minevisam","Minevisi","Minevise","Minevisim","Minevisid","Minevisand"],
+      past:["Neveshtam","Neveshti","Nevesht","Neveshtim","Neveshtid","Neveshtand"],
+      neg:["Neminevisam","Neminevisi","Neminevise","Neminevisim","Neminevisid","Neminevisand"]
+    }},
+  {f:"Goftan",e:"To say / To tell",c:"Verbs",p:"gof-TAN",
+    conj:{
+      present:["Migam","Migi","Mige","Migim","Migid","Migand"],
+      past:["Goftam","Gofti","Goft","Goftim","Goftid","Goftand"],
+      neg:["Nemigam","Nemigi","Nemige","Nemigim","Nemigid","Nemigand"]
+    }},
+  {f:"Didan",e:"To see",c:"Verbs",p:"dee-DAN",
+    conj:{
+      present:["Mibinam","Mibini","Mibine","Mibinim","Mibinid","Mibinand"],
+      past:["Didam","Didi","Did","Didim","Didid","Didand"],
+      neg:["Nemibinam","Nemibini","Nemibine","Nemibinim","Nemibinid","Nemibinand"]
+    }},
+  {f:"Shenidan",e:"To hear",c:"Verbs",p:"she-nee-DAN",
+    conj:{
+      present:["Mishenavam","Mishenavi","Mishenave","Mishenavim","Mishenavid","Mishenavand"],
+      past:["Shenidam","Shenidi","Shenid","Shenidim","Shenidid","Shenidand"],
+      neg:["Nemishenavam","Nemishenavi","Nemishenave","Nemishenavim","Nemishenavid","Nemishenavand"]
+    }},
+  {f:"Danestan",e:"To know",c:"Verbs",p:"daa-nes-TAN",
+    conj:{
+      present:["Midunam","Miduni","Midune","Midunim","Midunid","Midunand"],
+      past:["Danestam","Danesti","Danest","Danestim","Danestid","Danestand"],
+      neg:["Nemidunam","Nemiduni","Nemidune","Nemidunim","Nemidunid","Nemidunand"]
+    }},
+  {f:"Khastan",e:"To want",c:"Verbs",p:"khaas-TAN",
+    conj:{
+      present:["Mikham","Mikhai","Mikhad","Mikhaim","Mikhaid","Mikhand"],
+      past:["Khastam","Khasti","Khast","Khastim","Khastid","Khastand"],
+      neg:["Nemikham","Nemikhai","Nemikhad","Nemikhaim","Nemikhaid","Nemikhand"]
+    }},
+  {f:"Kardan",e:"To do / To make",c:"Verbs",p:"kar-DAN",
+    conj:{
+      present:["Mikonam","Mikoni","Mikone","Mikonim","Mikonid","Mikonand"],
+      past:["Kardam","Kardi","Kard","Kardim","Kardid","Kardand"],
+      neg:["Nemikonam","Nemikoni","Nemikone","Nemikonim","Nemikonid","Nemikonand"]
+    }},
+  {f:"Gereftan",e:"To take / To get",c:"Verbs",p:"ge-ref-TAN",
+    conj:{
+      present:["Migiram","Migiri","Migire","Migirim","Migirid","Migirand"],
+      past:["Gereftam","Gerefti","Gereft","Gereftim","Gereftid","Gereftand"],
+      neg:["Nemigiram","Nemigiri","Nemigire","Nemigirim","Nemigirid","Nemigirand"]
+    }},
+  {f:"Dadan",e:"To give",c:"Verbs",p:"daa-DAN",
+    conj:{
+      present:["Midam","Midi","Mide","Midim","Midid","Midand"],
+      past:["Dadam","Dadi","Dad","Dadim","Dadid","Dadand"],
+      neg:["Nemidam","Nemidi","Nemide","Nemidim","Nemidid","Nemidand"]
+    }},
+  {f:"Khabidan",e:"To sleep",c:"Verbs",p:"khaa-bee-DAN",
+    conj:{
+      present:["Mikhabam","Mikhabi","Mikhabe","Mikhabim","Mikhabid","Mikhaband"],
+      past:["Khabidam","Khabidi","Khabid","Khabidim","Khabidid","Khabidand"],
+      neg:["Nemikhabam","Nemikhabi","Nemikhabe","Nemikhabim","Nemikhabid","Nemikhaband"]
+    }},
+  {f:"Neshestan",e:"To sit",c:"Verbs",p:"ne-shes-TAN",
+    conj:{
+      present:["Mishinam","Mishini","Mishine","Mishinim","Mishinid","Mishinand"],
+      past:["Neshtam","Neshasti","Neshast","Neshastim","Neshastid","Neshastand"],
+      neg:["Nemishinam","Nemishini","Nemishine","Nemishinim","Nemishinid","Nemishinand"]
+    }},
+  {f:"Davidan",e:"To run",c:"Verbs",p:"da-vee-DAN",
+    conj:{
+      present:["Midavam","Midavi","Midave","Midavim","Midavid","Midavand"],
+      past:["Davidam","Davidi","David","Davidim","Davidid","Davidand"],
+      neg:["Nemidavam","Nemidavi","Nemidave","Nemidavim","Nemidavid","Nemidavand"]
+    }},
+  {f:"Khandidan",e:"To laugh",c:"Verbs",p:"khan-dee-DAN",
+    conj:{
+      present:["Mikhandam","Mikhandi","Mikhande","Mikhandim","Mikhandid","Mikhandand"],
+      past:["Khandidam","Khandidi","Khandid","Khandidim","Khandidid","Khandidand"],
+      neg:["Nemikhandam","Nemikhandi","Nemikhande","Nemikhandim","Nemikhandid","Nemikhandand"]
+    }},
+  {f:"Geristan",e:"To cry",c:"Verbs",p:"ge-rees-TAN",
+    conj:{
+      present:["Migiryam","Migiryi","Migirye","Migiryim","Migiryid","Migiryand"],
+      past:["Geristam","Geristi","Gerist","Geristim","Geristid","Geristand"],
+      neg:["Nemigiryam","Nemigiryi","Nemigirye","Nemigiryim","Nemigiryid","Nemigiryand"]
+    }},
+  {f:"Fekr kardan",e:"To think",c:"Verbs",p:"fekr kar-DAN",
+    conj:{
+      present:["Fekr mikonam","Fekr mikoni","Fekr mikone","Fekr mikonim","Fekr mikonid","Fekr mikonand"],
+      past:["Fekr kardam","Fekr kardi","Fekr kard","Fekr kardim","Fekr kardid","Fekr kardand"],
+      neg:["Fekr nemikonam","Fekr nemikoni","Fekr nemikone","Fekr nemikonim","Fekr nemikonid","Fekr nemikonand"]
+    }},
+  {f:"Doost dashtan",e:"To like / To love",c:"Verbs",p:"doost daash-TAN",
+    conj:{
+      present:["Doost daram","Doost dari","Doost dare","Doost darim","Doost darid","Doost darand"],
+      past:["Doost dashtam","Doost dashti","Doost dasht","Doost dashtim","Doost dashtid","Doost dashtand"],
+      neg:["Doost nadaram","Doost nadari","Doost nadare","Doost nadarim","Doost nadarid","Doost nadarand"]
+    }},
+  {f:"Fahmidan",e:"To understand",c:"Verbs",p:"fah-mee-DAN",
+    conj:{
+      present:["Mifahmam","Mifahmi","Mifahme","Mifahmim","Mifahmid","Mifahmand"],
+      past:["Fahmidam","Fahmidi","Fahmid","Fahmidim","Fahmidid","Fahmidand"],
+      neg:["Nemifahmam","Nemifahmi","Nemifahme","Nemifahmim","Nemifahmid","Nemifahmand"]
+    }},
+  {f:"Zendegi kardan",e:"To live",c:"Verbs",p:"zen-de-GEE kar-DAN",
+    conj:{
+      present:["Zendegi mikonam","Zendegi mikoni","Zendegi mikone","Zendegi mikonim","Zendegi mikonid","Zendegi mikonand"],
+      past:["Zendegi kardam","Zendegi kardi","Zendegi kard","Zendegi kardim","Zendegi kardid","Zendegi kardand"],
+      neg:["Zendegi nemikonam","Zendegi nemikoni","Zendegi nemikone","Zendegi nemikonim","Zendegi nemikonid","Zendegi nemikonand"]
+    }},
+  {f:"Gush dadan",e:"To listen",c:"Verbs",p:"goosh daa-DAN",
+    conj:{
+      present:["Gush midam","Gush midi","Gush mide","Gush midim","Gush midid","Gush midand"],
+      past:["Gush dadam","Gush dadi","Gush dad","Gush dadim","Gush dadid","Gush dadand"],
+      neg:["Gush nemidam","Gush nemidi","Gush nemide","Gush nemidim","Gush nemidid","Gush nemidand"]
+    }},
+  {f:"Pooshidan",e:"To wear",c:"Verbs",p:"poo-shee-DAN",
+    conj:{
+      present:["Miposham","Miposhi","Miposhe","Miposhim","Miposhid","Miposhand"],
+      past:["Pooshidam","Pooshidi","Pooshid","Pooshidim","Pooshidid","Pooshidand"],
+      neg:["Nemiposham","Nemiposhi","Nemiposhe","Nemiposhim","Nemiposhid","Nemiposhand"]
+    }},
+  {f:"Shenakhtan",e:"To recognize",c:"Verbs",p:"she-naakh-TAN",
+    conj:{
+      present:["Mishenasam","Mishenasi","Mishenase","Mishenasim","Mishenasid","Mishenasand"],
+      past:["Shenakhtam","Shenakhti","Shenakht","Shenakhtim","Shenakhtid","Shenakhtand"],
+      neg:["Nemishenasam","Nemishenasi","Nemishenase","Nemishenasim","Nemishenasid","Nemishenasand"]
+    }},
+  {f:"Boridan",e:"To cut",c:"Verbs",p:"bo-ree-DAN",
+    conj:{
+      present:["Miboram","Mibori","Mibore","Miborim","Miborid","Miborand"],
+      past:["Boridam","Boridi","Borid","Boridim","Boridid","Boridand"],
+      neg:["Nemiboram","Nemibori","Nemibore","Nemiborim","Nemiborid","Nemiborand"]
+    }},
+  {f:"Shostan",e:"To wash",c:"Verbs",p:"shos-TAN",
+    conj:{
+      present:["Mishuram","Mishuri","Mishure","Mishurim","Mishurid","Mishurand"],
+      past:["Shostam","Shosti","Shost","Shostim","Shostid","Shostand"],
+      neg:["Nemishuram","Nemishuri","Nemishure","Nemishurim","Nemishurid","Nemishurand"]
+    }},
+  {f:"Zadan",e:"To hit / To play (instrument)",c:"Verbs",p:"za-DAN",
+    conj:{
+      present:["Mizanam","Mizani","Mizane","Mizanim","Mizanid","Mizanand"],
+      past:["Zadam","Zadi","Zad","Zadim","Zadid","Zadand"],
+      neg:["Nemizanam","Nemizani","Nemizane","Nemizanim","Nemizanid","Nemizanand"]
+    }},
+  {f:"Avordan",e:"To bring",c:"Verbs",p:"aa-var-DAN",
+    conj:{
+      present:["Miyaram","Miyari","Miyare","Miyarim","Miyarid","Miyarand"],
+      past:["Avordam","Avordi","Avord","Avordim","Avordid","Avordand"],
+      neg:["Nemiyaram","Nemiyari","Nemiyare","Nemiyarim","Nemiyarid","Nemiyarand"]
+    }},
+  {f:"Gozashtan",e:"To put / To place",c:"Verbs",p:"go-zaash-TAN",
+    conj:{
+      present:["Mizaram","Mizari","Mizare","Mizarim","Mizarid","Mizarand"],
+      past:["Gozashtam","Gozashti","Gozasht","Gozashtim","Gozashtid","Gozashtand"],
+      neg:["Nemizaram","Nemizari","Nemizare","Nemizarim","Nemizarid","Nemizarand"]
+    }},
+  {f:"Kharid kardan",e:"To buy / To shop",c:"Verbs",p:"kha-REED kar-DAN",
+    conj:{
+      present:["Kharid mikonam","Kharid mikoni","Kharid mikone","Kharid mikonim","Kharid mikonid","Kharid mikonand"],
+      past:["Kharid kardam","Kharid kardi","Kharid kard","Kharid kardim","Kharid kardid","Kharid kardand"],
+      neg:["Kharid nemikonam","Kharid nemikoni","Kharid nemikone","Kharid nemikonim","Kharid nemikonid","Kharid nemikonand"]
+    }},
+  {f:"Baz kardan",e:"To open",c:"Verbs",p:"baaz kar-DAN",
+    conj:{
+      present:["Baz mikonam","Baz mikoni","Baz mikone","Baz mikonim","Baz mikonid","Baz mikonand"],
+      past:["Baz kardam","Baz kardi","Baz kard","Baz kardim","Baz kardid","Baz kardand"],
+      neg:["Baz nemikonam","Baz nemikoni","Baz nemikone","Baz nemikonim","Baz nemikonid","Baz nemikonand"]
+    }},
+  {f:"Bastan",e:"To close / To tie",c:"Verbs",p:"bas-TAN",
+    conj:{
+      present:["Mibandam","Mibandi","Mibande","Mibandim","Mibandid","Mibandand"],
+      past:["Bastam","Basti","Bast","Bastim","Bastid","Bastand"],
+      neg:["Nemibandam","Nemibandi","Nemibande","Nemibandim","Nemibandid","Nemibandand"]
+    }},
+  {f:"Oftadan",e:"To fall",c:"Verbs",p:"of-taa-DAN",
+    conj:{
+      present:["Mioftam","Miofti","Miofte","Mioftim","Mioftid","Mioftand"],
+      past:["Oftadam","Oftadi","Oftad","Oftadim","Oftadid","Oftadand"],
+      neg:["Nemioftam","Nemiofti","Nemiofte","Nemioftim","Nemioftid","Nemioftand"]
+    }},
+
+  // ============ FOOD & DRINK ============
+  {f:"Noon",e:"Bread",c:"Food",p:"noon"},
+  {f:"Berenj",e:"Rice",c:"Food",p:"be-RENJ"},
+  {f:"Gosht",e:"Meat",c:"Food",p:"goosht"},
+  {f:"Morgh",e:"Chicken",c:"Food",p:"morgh"},
+  {f:"Mahi",e:"Fish",c:"Food",p:"maa-HEE"},
+  {f:"Sabzi",e:"Herbs / Vegetables",c:"Food",p:"sab-ZEE"},
+  {f:"Miveh",e:"Fruit",c:"Food",p:"mee-VEH"},
+  {f:"Sib",e:"Apple",c:"Food",p:"seeb"},
+  {f:"Porteghal",e:"Orange",c:"Food",p:"por-te-GHAAL"},
+  {f:"Ab",e:"Water",c:"Food",p:"aab"},
+  {f:"Chai",e:"Tea",c:"Food",p:"chaay"},
+  {f:"Ghahveh",e:"Coffee",c:"Food",p:"ghah-VEH"},
+  {f:"Shir",e:"Milk",c:"Food",p:"sheer"},
+  {f:"Panir",e:"Cheese",c:"Food",p:"pa-NEER"},
+  {f:"Tokhme morgh",e:"Egg",c:"Food",p:"tokh-me MORGH"},
+  {f:"Shekar",e:"Sugar",c:"Food",p:"she-KAR"},
+  {f:"Namak",e:"Salt",c:"Food",p:"na-MAK"},
+  {f:"Doogh",e:"Yogurt drink",c:"Food",p:"doogh"},
+  {f:"Maast",e:"Yogurt",c:"Food",p:"maast"},
+  {f:"Polo",e:"Cooked rice / Pilaf",c:"Food",p:"po-LOW"},
+  {f:"Kabab",e:"Kebab",c:"Food",p:"ka-BAAB"},
+  {f:"Khoresht",e:"Stew",c:"Food",p:"kho-RESHT"},
+  {f:"Ash",e:"Thick soup / Pottage",c:"Food",p:"aash"},
+  {f:"Bastani",e:"Ice cream",c:"Food",p:"bas-ta-NEE"},
+  {f:"Felfel",e:"Pepper",c:"Food",p:"fel-FEL"},
+  {f:"Gojeh",e:"Tomato",c:"Food",p:"go-JEH"},
+  {f:"Piyaz",e:"Onion",c:"Food",p:"pee-YAAZ"},
+  {f:"Sir",e:"Garlic",c:"Food",p:"seer"},
+  {f:"Hendune",e:"Watermelon",c:"Food",p:"hen-doo-NEH"},
+  {f:"Talebi",e:"Cantaloupe",c:"Food",p:"ta-le-BEE"},
+  {f:"Angoor",e:"Grapes",c:"Food",p:"an-GOOR"},
+  {f:"Gerdu",e:"Walnut",c:"Food",p:"ger-DOO"},
+  {f:"Peste",e:"Pistachio",c:"Food",p:"pes-TEH"},
+  {f:"Zeytoon",e:"Olive",c:"Food",p:"zey-TOON"},
+  {f:"Asal",e:"Honey",c:"Food",p:"a-SAL"},
+  {f:"Kare",e:"Butter",c:"Food",p:"ka-REH"},
+
+  // ============ EMOTIONS & FEELINGS ============
+  {f:"Khoshhal",e:"Happy",c:"Emotions",p:"khosh-HAAL"},
+  {f:"Ghamgin",e:"Sad",c:"Emotions",p:"gham-GEEN"},
+  {f:"Asabani",e:"Angry",c:"Emotions",p:"a-sa-baa-NEE"},
+  {f:"Tarsideh",e:"Scared",c:"Emotions",p:"tar-see-DEH"},
+  {f:"Khasteh",e:"Tired",c:"Emotions",p:"khaas-TEH"},
+  {f:"Gorosneh",e:"Hungry",c:"Emotions",p:"go-ros-NEH"},
+  {f:"Teshne",e:"Thirsty",c:"Emotions",p:"tesh-NEH"},
+  {f:"Ashegham",e:"I'm in love",c:"Emotions",p:"aa-she-GHAM"},
+  {f:"Delvapas",e:"Worried",c:"Emotions",p:"del-vaa-PAS"},
+  {f:"Heyjan zade",e:"Excited",c:"Emotions",p:"hey-ja-ZAAN-deh"},
+  {f:"Tanhaa",e:"Lonely",c:"Emotions",p:"tan-HAA"},
+  {f:"Omidvaar",e:"Hopeful",c:"Emotions",p:"o-meed-VAAR"},
+  {f:"Narahat",e:"Upset / Uncomfortable",c:"Emotions",p:"naa-raa-HAT"},
+  {f:"Khoob",e:"Good / Well",c:"Emotions",p:"khoob"},
+  {f:"Bad",e:"Bad",c:"Emotions",p:"bad"},
+  {f:"Sharmandeh",e:"Embarrassed / Ashamed",c:"Emotions",p:"shar-man-DEH"},
+  {f:"Moteasef",e:"Sorry / Regretful",c:"Emotions",p:"mo-te-a-SEF"},
+  {f:"Aroom",e:"Calm / Relaxed",c:"Emotions",p:"aa-ROOM"},
+
+  // ============ COMMON PHRASES & EXPRESSIONS ============
+  {f:"Baleh",e:"Yes",c:"Phrases",p:"ba-LEH"},
+  {f:"Na",e:"No",c:"Phrases",p:"na"},
+  {f:"Lotfan",e:"Please",c:"Phrases",p:"lot-FAN"},
+  {f:"Esme man ... ast",e:"My name is ...",c:"Phrases",p:"es-me man ... ast"},
+  {f:"Man Irani hastam",e:"I am Iranian",c:"Phrases",p:"man ee-raa-NEE has-tam"},
+  {f:"Farsi balad nistam",e:"I don't know Persian",c:"Phrases",p:"faar-SEE ba-LAD nis-TAM"},
+  {f:"Ye kami Farsi baladaam",e:"I know a little Persian",c:"Phrases",p:"ye ka-MEE faar-SEE ba-laa-DAM"},
+  {f:"Inglisi harf mizanid?",e:"Do you speak English?",c:"Phrases",p:"in-glee-SEE harf mee-za-NEED"},
+  {f:"Motevajjeh nemisham",e:"I don't understand",c:"Phrases",p:"mo-te-vaj-JEH ne-mee-SHAM"},
+  {f:"Lotfan tekrar konid",e:"Please repeat",c:"Phrases",p:"lot-FAN tek-RAAR ko-NEED"},
+  {f:"Cheghad?",e:"How much?",c:"Phrases",p:"che-GHAD"},
+  {f:"Inshallah",e:"God willing",c:"Phrases",p:"in-shaal-LAH"},
+  {f:"Mashallah",e:"God has willed it (praise)",c:"Phrases",p:"maa-shaal-LAH"},
+  {f:"Ghorboonet beram",e:"I'd sacrifice myself for you (affection)",c:"Phrases",p:"ghor-boo-NET be-RAM"},
+  {f:"Damet garm",e:"Well done / Good job (slang)",c:"Phrases",p:"da-MET garm"},
+  {f:"Bah bah",e:"Wow / Great!",c:"Phrases",p:"bah bah"},
+  {f:"Vay",e:"Oh! / Wow!",c:"Phrases",p:"vaay"},
+  {f:"Ajab",e:"Strange / Wow",c:"Phrases",p:"a-JAB"},
+  {f:"Nooshe jan",e:"Bon appetit / Enjoy your meal",c:"Phrases",p:"NOO-she jaan"},
+  {f:"Khoda ro shokr",e:"Thank God",c:"Phrases",p:"kho-DAA ro shokr"},
+  {f:"Be salamati",e:"Cheers / To your health",c:"Phrases",p:"be sa-laa-ma-TEE"},
+  {f:"Enshallah ke khoob bashe",e:"Hopefully it will be fine",c:"Phrases",p:"en-shaal-LAH ke khoob baa-SHEH"},
+  {f:"Cheshm",e:"Sure / Will do (lit. 'eye')",c:"Phrases",p:"cheshm"},
+  {f:"Zood bash",e:"Hurry up!",c:"Phrases",p:"zood baash"},
+  {f:"Yavash",e:"Slowly",c:"Phrases",p:"yaa-VAASH"},
+  {f:"Dige chi?",e:"What else?",c:"Phrases",p:"dee-GEH chee"},
+  {f:"Hala na",e:"Not now",c:"Phrases",p:"haa-LAA na"},
+  {f:"Farda",e:"Tomorrow",c:"Phrases",p:"far-DAA"},
+  {f:"Diruz",e:"Yesterday",c:"Phrases",p:"dee-ROOZ"},
+  {f:"Emruz",e:"Today",c:"Phrases",p:"em-ROOZ"},
+  {f:"Kojayi?",e:"Where are you?",c:"Phrases",p:"ko-jaa-YEE"},
+  {f:"Man inja hastam",e:"I am here",c:"Phrases",p:"man in-JAA has-tam"},
+
+  // ============ QUESTION WORDS ============
+  {f:"Chi?",e:"What?",c:"Questions",p:"chee"},
+  {f:"Ki?",e:"Who?",c:"Questions",p:"kee"},
+  {f:"Koja?",e:"Where?",c:"Questions",p:"ko-JAA"},
+  {f:"Key?",e:"When?",c:"Questions",p:"key"},
+  {f:"Chera?",e:"Why?",c:"Questions",p:"che-RAA"},
+  {f:"Chetor?",e:"How?",c:"Questions",p:"che-TOR"},
+  {f:"Chand?",e:"How many / How much?",c:"Questions",p:"chand"},
+  {f:"Kodum?",e:"Which?",c:"Questions",p:"ko-DUM"},
+  {f:"Chie?",e:"What is it?",c:"Questions",p:"chee-EH"},
+  {f:"Male kie?",e:"Whose is it?",c:"Questions",p:"maa-le kee-EH"},
+  {f:"Az koja?",e:"From where?",c:"Questions",p:"az ko-JAA"},
+  {f:"Baraye chi?",e:"For what? / What for?",c:"Questions",p:"ba-raa-ye CHEE"},
+
+  // ============ COLORS ============
+  {f:"Ghermez",e:"Red",c:"Colors",p:"gher-MEZ"},
+  {f:"Abi",e:"Blue",c:"Colors",p:"aa-BEE"},
+  {f:"Sabz",e:"Green",c:"Colors",p:"sabz"},
+  {f:"Zard",e:"Yellow",c:"Colors",p:"zard"},
+  {f:"Sefid",e:"White",c:"Colors",p:"se-FEED"},
+  {f:"Siah",e:"Black",c:"Colors",p:"see-YAH"},
+  {f:"Narenji",e:"Orange (color)",c:"Colors",p:"naa-ren-JEE"},
+  {f:"Banafsh",e:"Purple",c:"Colors",p:"ba-NAFSH"},
+  {f:"Surati",e:"Pink",c:"Colors",p:"soo-ra-TEE"},
+  {f:"Ghahvei",e:"Brown",c:"Colors",p:"ghah-ve-EE"},
+  {f:"Khakestari",e:"Gray",c:"Colors",p:"khaa-kes-ta-REE"},
+  {f:"Talayi",e:"Gold",c:"Colors",p:"ta-laa-YEE"},
+  {f:"Noghrei",e:"Silver",c:"Colors",p:"nogh-re-EE"},
+
+  // ============ BODY PARTS ============
+  {f:"Sar",e:"Head",c:"Body",p:"sar"},
+  {f:"Cheshm",e:"Eye",c:"Body",p:"cheshm"},
+  {f:"Goosh",e:"Ear",c:"Body",p:"goosh"},
+  {f:"Bini",e:"Nose",c:"Body",p:"bee-NEE"},
+  {f:"Dahan",e:"Mouth",c:"Body",p:"da-HAAN"},
+  {f:"Dandun",e:"Tooth",c:"Body",p:"dan-DOON"},
+  {f:"Zabun",e:"Tongue",c:"Body",p:"za-BOON"},
+  {f:"Moo",e:"Hair",c:"Body",p:"moo"},
+  {f:"Soorat",e:"Face",c:"Body",p:"soo-RAT"},
+  {f:"Dast",e:"Hand / Arm",c:"Body",p:"dast"},
+  {f:"Pa",e:"Foot / Leg",c:"Body",p:"paa"},
+  {f:"Angosht",e:"Finger / Toe",c:"Body",p:"an-GOSHT"},
+  {f:"Shekam",e:"Stomach / Belly",c:"Body",p:"she-KAM"},
+  {f:"Ghab / Del",e:"Heart",c:"Body",p:"ghalb / del"},
+  {f:"Kamar",e:"Waist / Back",c:"Body",p:"ka-MAR"},
+  {f:"Gardun",e:"Neck",c:"Body",p:"gar-DOON"},
+  {f:"Shaneh",e:"Shoulder",c:"Body",p:"shaa-NEH"},
+  {f:"Zaanoo",e:"Knee",c:"Body",p:"zaa-NOO"},
+
+  // ============ ADJECTIVES ============
+  {f:"Bozorg",e:"Big / Large",c:"Adjectives",p:"bo-ZORG"},
+  {f:"Koochik",e:"Small / Little",c:"Adjectives",p:"koo-CHEEK"},
+  {f:"Garm",e:"Hot / Warm",c:"Adjectives",p:"garm"},
+  {f:"Sard",e:"Cold",c:"Adjectives",p:"sard"},
+  {f:"Ziba",e:"Beautiful",c:"Adjectives",p:"zee-BAA"},
+  {f:"Zesht",e:"Ugly",c:"Adjectives",p:"zesht"},
+  {f:"Tond",e:"Fast / Spicy",c:"Adjectives",p:"tond"},
+  {f:"Aheste",e:"Slow",c:"Adjectives",p:"aa-hes-TEH"},
+  {f:"Sangin",e:"Heavy",c:"Adjectives",p:"san-GEEN"},
+  {f:"Sabok",e:"Light (weight)",c:"Adjectives",p:"sa-BOK"},
+  {f:"Noo",e:"New",c:"Adjectives",p:"now"},
+  {f:"Kohne",e:"Old (things)",c:"Adjectives",p:"koh-NEH"},
+  {f:"Pir",e:"Old (people)",c:"Adjectives",p:"peer"},
+  {f:"Javun",e:"Young",c:"Adjectives",p:"ja-VOON"},
+  {f:"Boland",e:"Tall / Long",c:"Adjectives",p:"bo-LAND"},
+  {f:"Kutah",e:"Short",c:"Adjectives",p:"koo-TAAH"},
+  {f:"Tamiz",e:"Clean",c:"Adjectives",p:"ta-MEEZ"},
+  {f:"Kasif",e:"Dirty",c:"Adjectives",p:"ka-SEEF"},
+  {f:"Asan",e:"Easy",c:"Adjectives",p:"aa-SAAN"},
+  {f:"Sakht",e:"Hard / Difficult",c:"Adjectives",p:"sakht"},
+  {f:"Ghashang",e:"Pretty / Nice",c:"Adjectives",p:"gha-SHANG"},
+  {f:"Arzan",e:"Cheap",c:"Adjectives",p:"ar-ZAAN"},
+  {f:"Gerun",e:"Expensive",c:"Adjectives",p:"ge-ROON"},
+
+  // ============ PLACES & DIRECTIONS ============
+  {f:"Khaneh",e:"House / Home",c:"Places",p:"khaa-NEH"},
+  {f:"Madrese",e:"School",c:"Places",p:"mad-re-SEH"},
+  {f:"Daneshgah",e:"University",c:"Places",p:"daa-nesh-GAAH"},
+  {f:"Bimarestan",e:"Hospital",c:"Places",p:"bee-maar-es-TAAN"},
+  {f:"Darukhane",e:"Pharmacy",c:"Places",p:"daa-roo-khaa-NEH"},
+  {f:"Forushgah",e:"Shop / Store",c:"Places",p:"fo-roosh-GAAH"},
+  {f:"Bazaar",e:"Market / Bazaar",c:"Places",p:"baa-ZAAR"},
+  {f:"Restoran",e:"Restaurant",c:"Places",p:"res-to-RAAN"},
+  {f:"Masjed",e:"Mosque",c:"Places",p:"mas-JED"},
+  {f:"Park",e:"Park",c:"Places",p:"paark"},
+  {f:"Khiyabun",e:"Street",c:"Places",p:"khee-yaa-BOON"},
+  {f:"Meydan",e:"Square / Plaza",c:"Places",p:"mey-DAAN"},
+  {f:"Forudgah",e:"Airport",c:"Places",p:"fo-rood-GAAH"},
+  {f:"Istgah",e:"Station",c:"Places",p:"eest-GAAH"},
+  {f:"Rast",e:"Right",c:"Places",p:"raast"},
+  {f:"Chap",e:"Left",c:"Places",p:"chap"},
+  {f:"Mostaghim",e:"Straight",c:"Places",p:"mos-ta-GHEEM"},
+  {f:"Bala",e:"Up / Above",c:"Places",p:"baa-LAA"},
+  {f:"Payin",e:"Down / Below",c:"Places",p:"paa-YEEN"},
+  {f:"Jolo",e:"Front / Forward",c:"Places",p:"jo-LOW"},
+  {f:"Aghab",e:"Back / Behind",c:"Places",p:"a-GHAB"},
+  {f:"Nazdik",e:"Near / Close",c:"Places",p:"naz-DEEK"},
+  {f:"Dur",e:"Far",c:"Places",p:"door"},
+
+  // ============ TIME ============
+  {f:"Saat",e:"Hour / Clock / Watch",c:"Time",p:"saa-AT"},
+  {f:"Daghighe",e:"Minute",c:"Time",p:"da-ghee-GHEH"},
+  {f:"Sanie",e:"Second",c:"Time",p:"saa-nee-EH"},
+  {f:"Sobh",e:"Morning",c:"Time",p:"sobh"},
+  {f:"Zohr",e:"Noon",c:"Time",p:"zohr"},
+  {f:"Baad az zohr",e:"Afternoon",c:"Time",p:"baad az zohr"},
+  {f:"Shab",e:"Night",c:"Time",p:"shab"},
+  {f:"Emshab",e:"Tonight",c:"Time",p:"em-SHAB"},
+  {f:"Hafte",e:"Week",c:"Time",p:"haf-TEH"},
+  {f:"Mah",e:"Month",c:"Time",p:"maah"},
+  {f:"Sal",e:"Year",c:"Time",p:"saal"},
+  {f:"Bahar",e:"Spring",c:"Time",p:"ba-HAAR"},
+  {f:"Tabestan",e:"Summer",c:"Time",p:"taa-bes-TAAN"},
+  {f:"Payiz",e:"Autumn / Fall",c:"Time",p:"paa-YEEZ"},
+  {f:"Zemestan",e:"Winter",c:"Time",p:"ze-mes-TAAN"},
+  {f:"Alan",e:"Now",c:"Time",p:"al-AAN"},
+  {f:"Baadan",e:"Later",c:"Time",p:"ba-DAN"},
+  {f:"Ghabl",e:"Before",c:"Time",p:"ghabl"},
+  {f:"Baad",e:"After",c:"Time",p:"baad"},
+];
+
+// ==================== STATE ====================
+const categories = [...new Set(dictionary.map(w=>w.c))];
+const pronouns = ["Man","To","Oon","Maa","Shomaa","Oonhaa"];
+let activeCategory = null;
+let searchQuery = "";
+let currentTab = "browse";
+let favourites = JSON.parse(localStorage.getItem("finglish_favs")||"[]");
+let quizCorrect = 0, quizTotal = 0, quizCurrent = null, quizAnswered = false;
+
+// ==================== INIT ====================
+function init(){
+  renderFilters();
+  renderCards();
+  renderWOTD();
+  setupSearch();
+  loadQuiz();
+}
+
+// ==================== WORD OF THE DAY ====================
+function renderWOTD(){
+  const w = dictionary[Math.floor(Math.random()*dictionary.length)];
+  document.getElementById("wotd").innerHTML = `
+    <div>
+      <div class="wotd-label">Word of the Day</div>
+      <div class="wotd-word">${w.f}</div>
+    </div>
+    <div class="wotd-meaning">${w.e}</div>
+    <div class="wotd-cat">${w.c}</div>
+    <div style="font-size:.85rem;opacity:.8">${w.p}</div>
+  `;
+}
+
+// ==================== FILTERS ====================
+function renderFilters(){
+  const el = document.getElementById("filters");
+  el.innerHTML = `<button class="${!activeCategory?'active':''}" onclick="setCategory(null)">All</button>` +
+    categories.map(c=>`<button class="${activeCategory===c?'active':''}" onclick="setCategory('${c}')">${c}</button>`).join("");
+}
+function setCategory(c){ activeCategory=c; renderFilters(); renderCards(); }
+
+// ==================== SEARCH ====================
+function setupSearch(){
+  document.getElementById("searchInput").addEventListener("input",function(){
+    searchQuery = this.value.trim().toLowerCase();
+    renderCards();
+  });
+}
+function getFiltered(){
+  return dictionary.filter(w=>{
+    if(activeCategory && w.c !== activeCategory) return false;
+    if(searchQuery){
+      const q = searchQuery;
+      if(w.f.toLowerCase().includes(q) || w.e.toLowerCase().includes(q) || w.c.toLowerCase().includes(q)) return true;
+      // Also search within conjugations
+      if(w.conj){
+        const all = [...(w.conj.present||[]),...(w.conj.past||[]),...(w.conj.neg||[])];
+        if(all.some(v=>v.toLowerCase().includes(q))) return true;
+      }
+      return false;
+    }
+    return true;
+  });
+}
+
+// ==================== CONJUGATION HTML ====================
+function conjHTML(w, idx){
+  if(!w.conj) return "";
+  const c = w.conj;
+  const id = "conj-"+idx;
+  let html = `<button class="conj-toggle" onclick="document.getElementById('${id}').classList.toggle('open');this.textContent=this.textContent==='Show Conjugation'?'Hide Conjugation':'Show Conjugation'">Show Conjugation</button>`;
+  html += `<div class="conj-table" id="${id}">`;
+
+  if(c.present){
+    html += `<div class="conj-label">Present</div><div class="conj-grid">`;
+    pronouns.forEach((pr,i)=>{ html += `<div class="conj-row"><span class="conj-pronoun">${pr}:</span><span class="conj-form">${c.present[i]}</span></div>`; });
+    html += `</div>`;
+  }
+  if(c.past){
+    html += `<div class="conj-label">Past</div><div class="conj-grid">`;
+    pronouns.forEach((pr,i)=>{ html += `<div class="conj-row"><span class="conj-pronoun">${pr}:</span><span class="conj-form">${c.past[i]}</span></div>`; });
+    html += `</div>`;
+  }
+  if(c.neg){
+    html += `<div class="conj-label">Negative</div><div class="conj-grid">`;
+    pronouns.forEach((pr,i)=>{ html += `<div class="conj-row"><span class="conj-pronoun">${pr}:</span><span class="conj-form">${c.neg[i]}</span></div>`; });
+    html += `</div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+// ==================== CARDS ====================
+function catClass(c){ return "cat-"+c.toLowerCase(); }
+
+function renderCards(){
+  const words = getFiltered();
+  const container = document.getElementById("cardsContainer");
+  const empty = document.getElementById("emptyState");
+  document.getElementById("resultCount").textContent = `${words.length} word${words.length!==1?'s':''} found`;
+  if(!words.length){ container.innerHTML=""; empty.style.display="block"; return; }
+  empty.style.display="none";
+  container.innerHTML = words.map((w,i)=>{
+    const isFav = favourites.includes(w.f);
+    return `<div class="card">
+      <div class="card-top">
+        <div>
+          <div class="card-finglish">${highlight(w.f)}</div>
+          <div class="card-english">${highlight(w.e)}</div>
+        </div>
+        <button class="fav-btn ${isFav?'saved':''}" onclick="toggleFav('${esc(w.f)}',this)" title="Bookmark">${isFav?'&#10084;&#65039;':'&#9825;'}</button>
+      </div>
+      ${w.p?`<div class="card-pron">${w.p}</div>`:''}
+      <div class="card-cat ${catClass(w.c)}">${w.c}</div>
+      ${conjHTML(w,i)}
+    </div>`;
+  }).join("");
+}
+
+function highlight(text){
+  if(!searchQuery) return text;
+  const re = new RegExp(`(${searchQuery.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`,'gi');
+  return text.replace(re,'<mark style="background:#ffeaa7;border-radius:2px;padding:0 1px">$1</mark>');
+}
+function esc(s){ return s.replace(/'/g,"\\'"); }
+
+// ==================== FAVOURITES ====================
+function toggleFav(word, btn){
+  const i = favourites.indexOf(word);
+  if(i===-1){ favourites.push(word); } else { favourites.splice(i,1); }
+  localStorage.setItem("finglish_favs",JSON.stringify(favourites));
+  if(btn){ btn.classList.toggle("saved"); btn.innerHTML = favourites.includes(word)?'&#10084;&#65039;':'&#9825;'; }
+  if(currentTab==="favs") renderFavourites();
+}
+
+function renderFavourites(){
+  const container = document.getElementById("favsContainer");
+  const empty = document.getElementById("favsEmpty");
+  const words = dictionary.filter(w=>favourites.includes(w.f));
+  if(!words.length){ container.innerHTML=""; empty.style.display="block"; return; }
+  empty.style.display="none";
+  container.innerHTML = words.map((w,i)=>`<div class="card">
+    <div class="card-top">
+      <div>
+        <div class="card-finglish">${w.f}</div>
+        <div class="card-english">${w.e}</div>
+      </div>
+      <button class="fav-btn saved" onclick="toggleFav('${esc(w.f)}',this)" title="Remove">&#10084;&#65039;</button>
+    </div>
+    ${w.p?`<div class="card-pron">${w.p}</div>`:''}
+    <div class="card-cat ${catClass(w.c)}">${w.c}</div>
+    ${conjHTML(w,"fav-"+i)}
+  </div>`).join("");
+}
+
+// ==================== TABS ====================
+function switchTab(tab){
+  currentTab = tab;
+  document.getElementById("tabBrowse").style.display = tab==="browse"?"block":"none";
+  document.getElementById("tabFavs").style.display = tab==="favs"?"block":"none";
+  document.getElementById("tabQuiz").style.display = tab==="quiz"?"block":"none";
+  document.getElementById("btnBrowse").classList.toggle("active",tab==="browse");
+  document.getElementById("btnFavs").classList.toggle("active",tab==="favs");
+  document.getElementById("btnQuiz").classList.toggle("active",tab==="quiz");
+  if(tab==="favs") renderFavourites();
+  if(tab==="quiz") document.getElementById("quizInput").focus();
+}
+
+// ==================== QUIZ ====================
+function loadQuiz(){
+  quizAnswered = false;
+  quizCurrent = dictionary[Math.floor(Math.random()*dictionary.length)];
+  document.getElementById("quizWord").textContent = quizCurrent.e;
+  document.getElementById("quizCat").textContent = quizCurrent.c;
+  const input = document.getElementById("quizInput");
+  input.value=""; input.className="quiz-input"; input.disabled=false;
+  document.getElementById("quizFeedback").textContent="";
+  document.getElementById("quizFeedback").className="quiz-feedback";
+  document.getElementById("btnCheckQuiz").textContent="Check";
+}
+function checkQuiz(){
+  if(quizAnswered){ nextQuiz(); return; }
+  const input = document.getElementById("quizInput");
+  const answer = input.value.trim().toLowerCase();
+  if(!answer) return;
+  quizTotal++;
+  const correct = quizCurrent.f.toLowerCase();
+  const isCorrect = answer===correct || answer===correct.split(" ")[0];
+  const fb = document.getElementById("quizFeedback");
+  if(isCorrect){
+    quizCorrect++;
+    input.className="quiz-input correct";
+    fb.textContent="Correct!";
+    fb.className="quiz-feedback correct";
+  } else {
+    input.className="quiz-input wrong";
+    fb.textContent=`Answer: ${quizCurrent.f}`;
+    fb.className="quiz-feedback wrong";
+  }
+  input.disabled=true; quizAnswered=true;
+  document.getElementById("btnCheckQuiz").textContent="Next";
+  document.getElementById("quizCorrect").textContent=quizCorrect;
+  document.getElementById("quizTotal").textContent=quizTotal;
+}
+function nextQuiz(){ loadQuiz(); }
+document.addEventListener("keydown",e=>{
+  if(currentTab==="quiz" && e.key==="Enter"){ e.preventDefault(); checkQuiz(); }
+});
+
+// ==================== GO ====================
+init();
+</script>
+</body>
+</html>
